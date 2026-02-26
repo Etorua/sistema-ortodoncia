@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Agenda del Doctor{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Mis citas de hoy</h2>
+    <table class="table table-bordered table-hover bg-white">
+        <thead class="table-light">
+            <tr>
+                <th>Hora</th>
+                <th>Paciente</th>
+                <th>Título</th>
+                <th>Estado</th>
+                <th>Notas</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for cita in citas %}
+            <tr>
+                <td>{{ cita.start_time|time:"H:i" }} - {{ cita.end_time|time:"H:i" }}</td>
+                <td>{{ cita.patient.full_name }}</td>
+                <td>{{ cita.title }}</td>
+                <td>{{ cita.get_status_display }}</td>
+                <td>{{ cita.doctor_notes|default:"-" }}</td>
+                <td>
+                    <a href="{% url 'appointments:edit' cita.id %}" class="btn btn-sm btn-primary">Editar</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6" class="text-center">No tienes citas para hoy.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

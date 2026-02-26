@@ -1,0 +1,314 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Odontograma - {{ dental_chart.patient.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-tooth text-primary"></i>
+                        Odontograma - {{ dental_chart.patient.get_full_name }}
+                    </h4>
+                    <div>
+                        <span class="badge bg-info">{{ dental_chart.created_at|date:"d/m/Y" }}</span>
+                        <span class="badge bg-secondary">Dr. {{ dental_chart.created_by.get_full_name }}</span>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Panel de herramientas -->
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <h6 class="text-muted mb-3">Condiciones Dentales:</h6>
+                            <div class="d-flex flex-wrap gap-2" id="condition-palette">
+                                {% for condition in tooth_conditions %}
+                                <button class="btn btn-sm condition-btn" 
+                                        data-condition="{{ condition.name }}"
+                                        data-color="{{ condition.color }}"
+                                        style="background-color: {{ condition.color }}; color: white; border: 2px solid {{ condition.color }};">
+                                    {{ condition.get_name_display }}
+                                </button>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <h6 class="text-muted mb-3">Diente Seleccionado:</h6>
+                            <div id="selected-tooth-info" class="p-3 bg-light rounded">
+                                <p class="mb-1"><strong>Número:</strong> <span id="tooth-number">-</span></p>
+                                <p class="mb-1"><strong>Condición:</strong> <span id="tooth-condition">-</span></p>
+                                <div class="mt-2">
+                                    <textarea id="tooth-notes" class="form-control" rows="2" placeholder="Notas específicas..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Odontograma interactivo -->
+                    <div class="text-center">
+                        <div class="odontogram-container position-relative d-inline-block">
+                            <img src="{% static 'images/Odontogramas.jpg' %}" 
+                                 id="odontogram-image" 
+                                 class="img-fluid" 
+                                 style="max-width: 100%; height: auto;"
+                                 alt="Odontograma">
+                            
+                            <!-- Puntos clicables para cada diente -->
+                            <!-- Arcada Superior -->
+                            <!-- Lado Derecho Superior -->
+                            <div class="tooth-point" data-tooth="18" style="position: absolute; top: 15%; left: 8%;"></div>
+                            <div class="tooth-point" data-tooth="17" style="position: absolute; top: 18%; left: 12%;"></div>
+                            <div class="tooth-point" data-tooth="16" style="position: absolute; top: 21%; left: 16%;"></div>
+                            <div class="tooth-point" data-tooth="15" style="position: absolute; top: 24%; left: 20%;"></div>
+                            <div class="tooth-point" data-tooth="14" style="position: absolute; top: 27%; left: 24%;"></div>
+                            <div class="tooth-point" data-tooth="13" style="position: absolute; top: 30%; left: 28%;"></div>
+                            <div class="tooth-point" data-tooth="12" style="position: absolute; top: 33%; left: 32%;"></div>
+                            <div class="tooth-point" data-tooth="11" style="position: absolute; top: 36%; left: 36%;"></div>
+                            
+                            <!-- Lado Izquierdo Superior -->
+                            <div class="tooth-point" data-tooth="21" style="position: absolute; top: 36%; left: 64%;"></div>
+                            <div class="tooth-point" data-tooth="22" style="position: absolute; top: 33%; left: 68%;"></div>
+                            <div class="tooth-point" data-tooth="23" style="position: absolute; top: 30%; left: 72%;"></div>
+                            <div class="tooth-point" data-tooth="24" style="position: absolute; top: 27%; left: 76%;"></div>
+                            <div class="tooth-point" data-tooth="25" style="position: absolute; top: 24%; left: 80%;"></div>
+                            <div class="tooth-point" data-tooth="26" style="position: absolute; top: 21%; left: 84%;"></div>
+                            <div class="tooth-point" data-tooth="27" style="position: absolute; top: 18%; left: 88%;"></div>
+                            <div class="tooth-point" data-tooth="28" style="position: absolute; top: 15%; left: 92%;"></div>
+                            
+                            <!-- Arcada Inferior -->
+                            <!-- Lado Izquierdo Inferior -->
+                            <div class="tooth-point" data-tooth="38" style="position: absolute; top: 85%; left: 8%;"></div>
+                            <div class="tooth-point" data-tooth="37" style="position: absolute; top: 82%; left: 12%;"></div>
+                            <div class="tooth-point" data-tooth="36" style="position: absolute; top: 79%; left: 16%;"></div>
+                            <div class="tooth-point" data-tooth="35" style="position: absolute; top: 76%; left: 20%;"></div>
+                            <div class="tooth-point" data-tooth="34" style="position: absolute; top: 73%; left: 24%;"></div>
+                            <div class="tooth-point" data-tooth="33" style="position: absolute; top: 70%; left: 28%;"></div>
+                            <div class="tooth-point" data-tooth="32" style="position: absolute; top: 67%; left: 32%;"></div>
+                            <div class="tooth-point" data-tooth="31" style="position: absolute; top: 64%; left: 36%;"></div>
+                            
+                            <!-- Lado Derecho Inferior -->
+                            <div class="tooth-point" data-tooth="41" style="position: absolute; top: 64%; left: 64%;"></div>
+                            <div class="tooth-point" data-tooth="42" style="position: absolute; top: 67%; left: 68%;"></div>
+                            <div class="tooth-point" data-tooth="43" style="position: absolute; top: 70%; left: 72%;"></div>
+                            <div class="tooth-point" data-tooth="44" style="position: absolute; top: 73%; left: 76%;"></div>
+                            <div class="tooth-point" data-tooth="45" style="position: absolute; top: 76%; left: 80%;"></div>
+                            <div class="tooth-point" data-tooth="46" style="position: absolute; top: 79%; left: 84%;"></div>
+                            <div class="tooth-point" data-tooth="47" style="position: absolute; top: 82%; left: 88%;"></div>
+                            <div class="tooth-point" data-tooth="48" style="position: absolute; top: 85%; left: 92%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Notas generales -->
+                    {% if dental_chart.notes %}
+                    <div class="mt-4">
+                        <h6 class="text-muted">Notas Generales:</h6>
+                        <div class="p-3 bg-light rounded">
+                            {{ dental_chart.notes|linebreaks }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.tooth-point {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: #28a745;
+    border: 3px solid #fff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.tooth-point:hover {
+    transform: scale(1.2);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.tooth-point.selected {
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0,123,255,0.25);
+}
+
+.condition-btn {
+    transition: all 0.2s ease;
+}
+
+.condition-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.condition-btn.active {
+    transform: scale(0.95);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.odontogram-container {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 20px;
+    background-color: #f8f9fa;
+}
+
+#selected-tooth-info {
+    border: 1px solid #dee2e6;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let selectedTooth = null;
+    let selectedCondition = null;
+    
+    // Estado actual de los dientes
+    const toothStatuses = {
+        {% for tooth_number, status in tooth_statuses.items %}
+        {{ tooth_number }}: {
+            condition: '{{ status.condition.name }}',
+            color: '{{ status.condition.color }}',
+            notes: '{{ status.notes|escapejs }}'
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    };
+    
+    // Inicializar colores de dientes existentes
+    Object.keys(toothStatuses).forEach(toothNumber => {
+        const toothPoint = document.querySelector(`[data-tooth="${toothNumber}"]`);
+        if (toothPoint) {
+            const status = toothStatuses[toothNumber];
+            toothPoint.style.backgroundColor = status.color;
+        }
+    });
+    
+    // Seleccionar condición
+    document.querySelectorAll('.condition-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Remover selección anterior
+            document.querySelectorAll('.condition-btn').forEach(b => b.classList.remove('active'));
+            
+            // Seleccionar nueva condición
+            this.classList.add('active');
+            selectedCondition = {
+                name: this.dataset.condition,
+                color: this.dataset.color
+            };
+        });
+    });
+    
+    // Seleccionar diente
+    document.querySelectorAll('.tooth-point').forEach(point => {
+        point.addEventListener('click', function() {
+            const toothNumber = this.dataset.tooth;
+            
+            // Remover selección anterior
+            document.querySelectorAll('.tooth-point').forEach(p => p.classList.remove('selected'));
+            
+            // Seleccionar nuevo diente
+            this.classList.add('selected');
+            selectedTooth = toothNumber;
+            
+            // Actualizar panel de información
+            document.getElementById('tooth-number').textContent = toothNumber;
+            
+            // Cargar información existente
+            if (toothStatuses[toothNumber]) {
+                const status = toothStatuses[toothNumber];
+                document.getElementById('tooth-condition').textContent = status.condition;
+                document.getElementById('tooth-notes').value = status.notes;
+            } else {
+                document.getElementById('tooth-condition').textContent = 'Sano';
+                document.getElementById('tooth-notes').value = '';
+            }
+            
+            // Aplicar condición si hay una seleccionada
+            if (selectedCondition) {
+                applyConditionToTooth(toothNumber, selectedCondition);
+            }
+        });
+    });
+    
+    // Aplicar condición a diente
+    function applyConditionToTooth(toothNumber, condition) {
+        const toothPoint = document.querySelector(`[data-tooth="${toothNumber}"]`);
+        const notes = document.getElementById('tooth-notes').value;
+        
+        // Actualizar visualmente
+        toothPoint.style.backgroundColor = condition.color;
+        document.getElementById('tooth-condition').textContent = condition.name;
+        
+        // Enviar al servidor
+        fetch('{% url "dental_chart:update_tooth" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                chart_id: {{ dental_chart.id }},
+                tooth_number: parseInt(toothNumber),
+                condition: condition.name,
+                notes: notes,
+                surfaces: {}
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Actualizar estado local
+                toothStatuses[toothNumber] = {
+                    condition: condition.name,
+                    color: condition.color,
+                    notes: notes
+                };
+                
+                // Mostrar mensaje de éxito
+                showToast(data.message, 'success');
+            } else {
+                showToast(data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('Error al actualizar el diente', 'error');
+        });
+    }
+    
+    // Actualizar notas cuando cambie el textarea
+    document.getElementById('tooth-notes').addEventListener('blur', function() {
+        if (selectedTooth && toothStatuses[selectedTooth]) {
+            toothStatuses[selectedTooth].notes = this.value;
+        }
+    });
+    
+    // Función para mostrar mensajes
+    function showToast(message, type) {
+        // Crear elemento de notificación
+        const toast = document.createElement('div');
+        toast.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
+        toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; max-width: 300px;';
+        toast.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        document.body.appendChild(toast);
+        
+        // Remover después de 3 segundos
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+            }
+        }, 3000);
+    }
+});
+</script>
+{% endblock %}

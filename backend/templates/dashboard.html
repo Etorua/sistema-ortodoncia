@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Dashboard Principal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Estadísticas -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Pacientes Totales</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_patients }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-users fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Citas Hoy</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ appointments_today }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-calendar-day fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            Citas Esta Semana</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ appointments_week }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-calendar-week fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Expedientes</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_records }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-file-medical fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Accesos Rápidos -->
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-bolt"></i> Accesos Rápidos
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'patients_create' %}" class="btn btn-primary btn-block">
+                            <i class="fas fa-user-plus"></i> Nuevo Paciente
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'appointments_create' %}" class="btn btn-success btn-block">
+                            <i class="fas fa-calendar-plus"></i> Nueva Cita
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'patients_list' %}" class="btn btn-info btn-block">
+                            <i class="fas fa-search"></i> Buscar Paciente
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'appointments_list' %}" class="btn btn-warning btn-block">
+                            <i class="fas fa-calendar-alt"></i> Ver Agenda
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-clock"></i> Citas de Hoy
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if todays_appointments %}
+                    {% for appointment in todays_appointments %}
+                        <div class="d-flex align-items-center mb-2 p-2 border-left border-primary">
+                            <div class="flex-grow-1">
+                                <strong>{{ appointment.start_time|time:"H:i" }}</strong> - 
+                                {{ appointment.patient.user.get_full_name }}
+                                <br>
+                                <small class="text-muted">{{ appointment.appointment_type.name }}</small>
+                            </div>
+                            <span class="badge badge-{{ appointment.status|default:'primary' }}">
+                                {{ appointment.get_status_display }}
+                            </span>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center">No hay citas programadas para hoy</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Información del Sistema -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-info-circle"></i> Información del Sistema
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6>Módulos Disponibles:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Gestión de Pacientes</li>
+                            <li><i class="fas fa-check text-success"></i> Sistema de Citas</li>
+                            <li><i class="fas fa-check text-success"></i> Expedientes Médicos</li>
+                            <li><i class="fas fa-hourglass text-warning"></i> Módulo Financiero (en desarrollo)</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Usuario Actual:</h6>
+                        <p>
+                            <strong>Nombre:</strong> {{ user.get_full_name }}<br>
+                            <strong>Email:</strong> {{ user.email }}<br>
+                            <strong>Rol:</strong> {{ user.get_role_display }}<br>
+                            <strong>Último acceso:</strong> {{ user.last_login|date:"d/m/Y H:i" }}
+                        </p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Enlaces Útiles:</h6>
+                        <ul class="list-unstyled">
+                            <li><a href="/admin/" target="_blank"><i class="fas fa-cog"></i> Panel de Administración</a></li>
+                            <li><a href="/api/v1/" target="_blank"><i class="fas fa-code"></i> API REST</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.border-left-primary { border-left: 0.25rem solid #4e73df !important; }
+.border-left-success { border-left: 0.25rem solid #1cc88a !important; }
+.border-left-info { border-left: 0.25rem solid #36b9cc !important; }
+.border-left-warning { border-left: 0.25rem solid #f6c23e !important; }
+.btn-block { width: 100%; }
+</style>
+{% endblock %}

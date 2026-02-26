@@ -1,0 +1,230 @@
+{% extends 'erp/executive_dashboard.html' %}
+{% load static %}
+
+{% block title %}Dashboard de Inventario - DENTAL ERP{% endblock %}
+
+{% block main_content %}
+<!-- Header -->
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3">
+    <h1 class="h2"><i class="fas fa-boxes text-warning"></i> Dashboard de Inventario</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-download"></i> Exportar
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-sync-alt"></i> Actualizar Stock
+            </button>
+        </div>
+        <span class="badge bg-warning fs-6">
+            <i class="fas fa-circle"></i> Control de Stock
+        </span>
+    </div>
+</div>
+
+<!-- KPIs de Inventario -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Total de Productos</p>
+                        <h3 class="kpi-value text-primary">{{ total_products }}</h3>
+                        <span class="kpi-growth text-success">
+                            <i class="fas fa-arrow-up"></i> +8 nuevos
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-primary-gradient">
+                            <i class="fas fa-cubes"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Stock Bajo</p>
+                        <h3 class="kpi-value text-warning">{{ low_stock_items }}</h3>
+                        <span class="kpi-growth text-warning">
+                            <i class="fas fa-exclamation-triangle"></i> Restock
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-warning-gradient">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Sin Stock</p>
+                        <h3 class="kpi-value text-danger">{{ out_of_stock }}</h3>
+                        <span class="kpi-growth text-danger">
+                            <i class="fas fa-times"></i> Urgente
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-danger text-white">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Valor de Inventario</p>
+                        <h3 class="kpi-value text-success">${{ inventory_value|floatformat:0 }}</h3>
+                        <span class="kpi-growth text-success">
+                            <i class="fas fa-arrow-up"></i> +5.2%
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-success-gradient">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Control de Stock -->
+<div class="row mb-4">
+    <div class="col-lg-8 mb-3">
+        <div class="table-modern">
+            <div class="table-responsive">
+                <h5 class="mb-3 px-3 pt-3"><i class="fas fa-clipboard-list text-primary"></i> Estado del Stock</h5>
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Stock Actual</th>
+                            <th>Stock Mínimo</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in top_products %}
+                        <tr>
+                            <td><strong>{{ product.name }}</strong></td>
+                            <td>{{ product.stock }} unidades</td>
+                            <td>{{ product.min_stock }} unidades</td>
+                            <td>
+                                {% if product.status == 'ok' %}
+                                    <span class="badge bg-success">OK</span>
+                                {% elif product.status == 'low' %}
+                                    <span class="badge bg-warning">Stock Bajo</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Sin Stock</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-3">
+        <div class="chart-container">
+            <h5 class="mb-3"><i class="fas fa-chart-line text-info"></i> Consumo Mensual</h5>
+            <canvas id="consumptionChart" height="200"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Proveedores y Órdenes -->
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card border-info">
+            <div class="card-body text-center">
+                <i class="fas fa-truck text-info fa-2x mb-2"></i>
+                <h5 class="text-info">Proveedores Activos</h5>
+                <h2 class="text-info">{{ total_suppliers }}</h2>
+                <small class="text-muted">Empresas proveedoras</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card border-primary">
+            <div class="card-body text-center">
+                <i class="fas fa-shopping-cart text-primary fa-2x mb-2"></i>
+                <h5 class="text-primary">Órdenes Recientes</h5>
+                <h2 class="text-primary">{{ recent_orders }}</h2>
+                <small class="text-muted">Órdenes del mes</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card border-success">
+            <div class="card-body text-center">
+                <i class="fas fa-check-circle text-success fa-2x mb-2"></i>
+                <h5 class="text-success">Productos OK</h5>
+                <h2 class="text-success">{{ total_products|add:"-12"|add:"-3" }}</h2>
+                <small class="text-muted">Stock normal</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Configurar gráfico de consumo
+const consumptionCtx = document.getElementById('consumptionChart').getContext('2d');
+new Chart(consumptionCtx, {
+    type: 'line',
+    data: {
+        labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+        datasets: [{
+            label: 'Consumo Mensual',
+            data: {{ monthly_consumption|safe }},
+            borderColor: 'rgb(255, 193, 7)',
+            backgroundColor: 'rgba(255, 193, 7, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return value + ' items';
+                    }
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

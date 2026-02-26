@@ -1,0 +1,267 @@
+{% extends 'erp/executive_dashboard.html' %}
+{% load static %}
+
+{% block title %}CRM Pacientes - DENTAL ERP{% endblock %}
+
+{% block main_content %}
+<!-- Header -->
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3">
+    <h1 class="h2"><i class="fas fa-users text-primary"></i> CRM de Pacientes</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{% url 'patient_create' %}" class="btn btn-sm btn-primary">
+                <i class="fas fa-plus"></i> Nuevo Paciente
+            </a>
+            <button type="button" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-download"></i> Exportar
+            </button>
+        </div>
+        <span class="badge bg-primary fs-6">
+            <i class="fas fa-circle"></i> {{ patients.count }} Pacientes
+        </span>
+    </div>
+</div>
+
+<!-- Búsqueda y Filtros -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="GET" class="row g-3">
+                    <div class="col-md-8">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <input type="text" 
+                                   class="form-control" 
+                                   name="search" 
+                                   value="{{ search }}" 
+                                   placeholder="Buscar por nombre, email o número de identificación..."
+                                   autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                    </div>
+                    <div class="col-md-2">
+                        <a href="{% url 'patients_list' %}" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-times"></i> Limpiar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Estadísticas Rápidas -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Total Pacientes</p>
+                        <h3 class="kpi-value text-primary">{{ patients.count }}</h3>
+                        <span class="kpi-growth text-success">
+                            <i class="fas fa-arrow-up"></i> +5 este mes
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-primary-gradient">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Pacientes Activos</p>
+                        <h3 class="kpi-value text-success">{{ patients|length }}</h3>
+                        <span class="kpi-growth text-success">
+                            <i class="fas fa-check"></i> 94.2%
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-success-gradient">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Nuevos Pacientes</p>
+                        <h3 class="kpi-value text-info">8</h3>
+                        <span class="kpi-growth text-success">
+                            <i class="fas fa-plus"></i> Este mes
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-info-gradient">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Valor Total</p>
+                        <h3 class="kpi-value text-warning">$125,450</h3>
+                        <span class="kpi-growth text-success">
+                            <i class="fas fa-dollar-sign"></i> LTV
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-warning-gradient">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Pacientes -->
+<div class="row">
+    <div class="col-12">
+        <div class="table-modern">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Paciente</th>
+                            <th>Email</th>
+                            <th>Teléfono</th>
+                            <th>Última Cita</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for patient in patients %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle bg-primary text-white me-3">
+                                        {{ patient.user.first_name|first }}{{ patient.user.last_name|first }}
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0">{{ patient.user.get_full_name }}</h6>
+                                        <small class="text-muted">ID: {{ patient.id|truncatechars:8 }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ patient.user.email }}</td>
+                            <td>{{ patient.user.phone|default:"No registrado" }}</td>
+                            <td>
+                                {% if patient.appointments.last %}
+                                    {{ patient.appointments.last.appointment_date }}
+                                {% else %}
+                                    <span class="text-muted">Sin citas</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if patient.is_active %}
+                                    <span class="badge bg-success">Activo</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'patient_detail' patient.id %}" 
+                                       class="btn btn-outline-primary"
+                                       title="Ver detalle">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{% url 'patient_schedule_appointment' patient.id %}" 
+                                       class="btn btn-outline-success"
+                                       title="Nueva cita">
+                                        <i class="fas fa-calendar-plus"></i>
+                                    </a>
+                                    <a href="{% url 'patient_edit' patient.id %}" 
+                                       class="btn btn-outline-info"
+                                       title="Editar paciente">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4">
+                                <div class="text-muted">
+                                    <i class="fas fa-users fa-3x mb-3"></i>
+                                    <h5>No se encontraron pacientes</h5>
+                                    {% if search %}
+                                        <p>No hay pacientes que coincidan con "{{ search }}"</p>
+                                        <a href="{% url 'patients_list' %}" class="btn btn-primary">
+                                            <i class="fas fa-users"></i> Ver todos los pacientes
+                                        </a>
+                                    {% else %}
+                                        <p>Aún no hay pacientes registrados en el sistema</p>
+                                        <a href="{% url 'patient_create' %}" class="btn btn-primary">
+                                            <i class="fas fa-plus"></i> Registrar primer paciente
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Paginación (si es necesaria en el futuro) -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="text-muted">
+                Mostrando {{ patients.count }} paciente{{ patients.count|pluralize }}
+            </div>
+            <div>
+                <!-- Aquí se puede agregar paginación en el futuro -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+}
+</style>
+{% endblock %}

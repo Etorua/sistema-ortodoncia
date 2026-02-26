@@ -1,0 +1,224 @@
+{% extends 'erp/executive_dashboard.html' %}
+{% load static %}
+
+{% block title %}Dashboard Financiero - DENTAL ERP{% endblock %}
+
+{% block main_content %}
+<!-- Header -->
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3">
+    <h1 class="h2"><i class="fas fa-chart-line text-success"></i> Dashboard Financiero</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-download"></i> Exportar
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-sync-alt"></i> Actualizar
+            </button>
+        </div>
+        <span class="badge bg-success fs-6">
+            <i class="fas fa-circle"></i> Datos en Vivo
+        </span>
+    </div>
+</div>
+
+<!-- KPIs Financieros -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Ingresos Mensuales</p>
+                        <h3 class="kpi-value text-success">${{ monthly_revenue|floatformat:0 }}</h3>
+                        <span class="kpi-growth text-success">
+                            <i class="fas fa-arrow-up"></i> +12.5%
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-success-gradient">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Gastos Mensuales</p>
+                        <h3 class="kpi-value text-warning">${{ monthly_expenses|floatformat:0 }}</h3>
+                        <span class="kpi-growth text-warning">
+                            <i class="fas fa-arrow-up"></i> +3.2%
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-warning-gradient">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Utilidad Neta</p>
+                        <h3 class="kpi-value text-primary">${{ net_profit|floatformat:0 }}</h3>
+                        <span class="kpi-growth text-success">
+                            <i class="fas fa-arrow-up"></i> +18.7%
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-primary-gradient">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Tasa de Cobranza</p>
+                        <h3 class="kpi-value text-success">{{ collection_rate }}%</h3>
+                        <span class="kpi-growth text-success">
+                            <i class="fas fa-arrow-up"></i> +2.1%
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-info-gradient">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gráficos y Análisis -->
+<div class="row mb-4">
+    <div class="col-lg-8 mb-3">
+        <div class="chart-container">
+            <h5 class="mb-3"><i class="fas fa-chart-area text-primary"></i> Tendencia de Ingresos</h5>
+            <canvas id="revenueChart" height="100"></canvas>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-3">
+        <div class="chart-container">
+            <h5 class="mb-3"><i class="fas fa-chart-pie text-success"></i> Métodos de Pago</h5>
+            <canvas id="paymentMethodsChart" height="200"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla de Detalles -->
+<div class="row">
+    <div class="col-12">
+        <div class="table-modern">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Método de Pago</th>
+                            <th>Porcentaje</th>
+                            <th>Monto</th>
+                            <th>Tendencia</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for method in payment_methods %}
+                        <tr>
+                            <td><strong>{{ method.name }}</strong></td>
+                            <td>{{ method.percentage }}%</td>
+                            <td>${{ method.amount|floatformat:0 }}</td>
+                            <td>
+                                <div class="progress-modern">
+                                    <div class="progress-bar bg-success" style="width: {{ method.percentage }}%"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Configurar gráfico de ingresos
+const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+new Chart(revenueCtx, {
+    type: 'line',
+    data: {
+        labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+        datasets: [{
+            label: 'Ingresos',
+            data: {{ revenue_trend|safe }},
+            borderColor: 'rgb(75, 192, 192)',
+            backgroundColor: 'rgba(75, 192, 192, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return '$' + value.toLocaleString();
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Configurar gráfico de métodos de pago
+const paymentCtx = document.getElementById('paymentMethodsChart').getContext('2d');
+new Chart(paymentCtx, {
+    type: 'doughnut',
+    data: {
+        labels: [{% for method in payment_methods %}'{{ method.name }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+        datasets: [{
+            data: [{% for method in payment_methods %}{{ method.percentage }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+            backgroundColor: [
+                'rgba(255, 99, 132, 0.8)',
+                'rgba(54, 162, 235, 0.8)',
+                'rgba(255, 205, 86, 0.8)'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

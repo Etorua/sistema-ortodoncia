@@ -1,0 +1,236 @@
+{% extends 'erp/executive_dashboard.html' %}
+{% load static %}
+
+{% block title %}Dashboard de RRHH - DENTAL ERP{% endblock %}
+
+{% block main_content %}
+<!-- Header -->
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3">
+    <h1 class="h2"><i class="fas fa-user-tie text-info"></i> Dashboard de Recursos Humanos</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-download"></i> Exportar
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-sync-alt"></i> Actualizar
+            </button>
+        </div>
+        <span class="badge bg-info fs-6">
+            <i class="fas fa-circle"></i> Gestión de Personal
+        </span>
+    </div>
+</div>
+
+<!-- KPIs de RRHH -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Total Empleados</p>
+                        <h3 class="kpi-value text-primary">{{ total_employees }}</h3>
+                        <span class="kpi-growth text-success">
+                            <i class="fas fa-user-plus"></i> +2 nuevos
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-primary-gradient">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Empleados Activos</p>
+                        <h3 class="kpi-value text-success">{{ active_employees }}</h3>
+                        <span class="kpi-growth text-success">
+                            <i class="fas fa-check"></i> {{ attendance_rate }}%
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-success-gradient">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Nómina Mensual</p>
+                        <h3 class="kpi-value text-warning">${{ monthly_payroll|floatformat:0 }}</h3>
+                        <span class="kpi-growth text-success">
+                            <i class="fas fa-arrow-up"></i> +3.5%
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-warning-gradient">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Horas Extra</p>
+                        <h3 class="kpi-value text-info">{{ overtime_hours }}</h3>
+                        <span class="kpi-growth text-warning">
+                            <i class="fas fa-clock"></i> Este mes
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-info-gradient">
+                            <i class="fas fa-business-time"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Personal y Productividad -->
+<div class="row mb-4">
+    <div class="col-lg-8 mb-3">
+        <div class="table-modern">
+            <div class="table-responsive">
+                <h5 class="mb-3 px-3 pt-3"><i class="fas fa-chart-bar text-primary"></i> Personal y Rendimiento</h5>
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Empleado</th>
+                            <th>Cargo</th>
+                            <th>Estado</th>
+                            <th>Eficiencia</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for staff in staff_list %}
+                        <tr>
+                            <td><strong>{{ staff.name }}</strong></td>
+                            <td>{{ staff.position }}</td>
+                            <td>
+                                {% if staff.status == 'Activo' %}
+                                    <span class="badge bg-success">{{ staff.status }}</span>
+                                {% elif staff.status == 'Vacaciones' %}
+                                    <span class="badge bg-warning">{{ staff.status }}</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ staff.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="progress-modern">
+                                    <div class="progress-bar bg-success" style="width: {{ staff.efficiency }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ staff.efficiency }}%</small>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-3">
+        <div class="chart-container">
+            <h5 class="mb-3"><i class="fas fa-chart-line text-success"></i> Productividad Anual</h5>
+            <canvas id="productivityChart" height="200"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Evaluaciones y Asistencia -->
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card border-warning">
+            <div class="card-body text-center">
+                <i class="fas fa-clipboard-check text-warning fa-2x mb-2"></i>
+                <h5 class="text-warning">Evaluaciones Pendientes</h5>
+                <h2 class="text-warning">{{ pending_evaluations }}</h2>
+                <small class="text-muted">Evaluaciones de desempeño</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card border-success">
+            <div class="card-body text-center">
+                <i class="fas fa-percentage text-success fa-2x mb-2"></i>
+                <h5 class="text-success">Tasa de Asistencia</h5>
+                <h2 class="text-success">{{ attendance_rate }}%</h2>
+                <small class="text-muted">Promedio mensual</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card border-info">
+            <div class="card-body text-center">
+                <i class="fas fa-clock text-info fa-2x mb-2"></i>
+                <h5 class="text-info">Horas Extra</h5>
+                <h2 class="text-info">{{ overtime_hours }}</h2>
+                <small class="text-muted">Horas adicionales</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Configurar gráfico de productividad
+const productivityCtx = document.getElementById('productivityChart').getContext('2d');
+new Chart(productivityCtx, {
+    type: 'line',
+    data: {
+        labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+        datasets: [{
+            label: 'Productividad',
+            data: {{ productivity_trend|safe }},
+            borderColor: 'rgb(40, 167, 69)',
+            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100,
+                ticks: {
+                    callback: function(value) {
+                        return value + '%';
+                    }
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

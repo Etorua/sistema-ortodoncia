@@ -1,0 +1,169 @@
+{% extends 'erp/executive_dashboard.html' %}
+{% load static %}
+
+{% block title %}{{ patient.user.get_full_name }} - Detalle Paciente{% endblock %}
+
+{% block main_content %}
+<!-- Header -->
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3">
+    <h1 class="h2">
+        <i class="fas fa-user text-primary"></i> 
+        {{ patient.user.get_full_name }}
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{% url 'patient_schedule_appointment' patient.id %}" class="btn btn-sm btn-primary">
+                <i class="fas fa-calendar-plus"></i> Nueva Cita
+            </a>
+            <a href="{% url 'patient_edit' patient.id %}" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-edit"></i> Editar
+            </a>
+        </div>
+        <a href="{% url 'patients_list' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<!-- Información del Paciente -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-user-circle"></i> Información Personal</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Nombre:</strong> {{ patient.user.get_full_name }}</p>
+                <p><strong>Email:</strong> {{ patient.user.email }}</p>
+                <p><strong>Teléfono:</strong> {{ patient.user.phone|default:"No registrado" }}</p>
+                <p><strong>Fecha de Nacimiento:</strong> {{ patient.user.birth_date|default:"No registrada" }}</p>
+                {% if patient.age %}
+                    <p><strong>Edad:</strong> {{ patient.age }} años</p>
+                {% endif %}
+                <p><strong>Estado:</strong> 
+                    {% if patient.is_active %}
+                        <span class="badge bg-success">Activo</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Inactivo</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-shield-alt"></i> Información de Seguro</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Aseguradora:</strong> {{ patient.insurance_provider|default:"No registrada" }}</p>
+                <p><strong>Número de Póliza:</strong> {{ patient.insurance_number|default:"No registrado" }}</p>
+                <p><strong>Referido por:</strong> {{ patient.referred_by|default:"No especificado" }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-heart"></i> Información Médica</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Alergias:</strong> {{ patient.allergies|default:"Ninguna conocida" }}</p>
+                <p><strong>Medicamentos Actuales:</strong> {{ patient.current_medications|default:"Ninguno" }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Historial Médico -->
+{% if patient.medical_history %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-file-medical"></i> Historial Médico</h5>
+            </div>
+            <div class="card-body">
+                <p>{{ patient.medical_history }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Citas Recientes -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-calendar-alt"></i> Citas Recientes</h5>
+            </div>
+            <div class="card-body">
+                {% if appointments %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Hora</th>
+                                    <th>Tipo</th>
+                                    <th>Estado</th>
+                                    <th>Notas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appointment in appointments %}
+                                <tr>
+                                    <td>{{ appointment.appointment_date }}</td>
+                                    <td>{{ appointment.start_time }}</td>
+                                    <td>{{ appointment.appointment_type.name }}</td>
+                                    <td>
+                                        {% if appointment.status == 'scheduled' %}
+                                            <span class="badge bg-primary">Programada</span>
+                                        {% elif appointment.status == 'completed' %}
+                                            <span class="badge bg-success">Completada</span>
+                                        {% elif appointment.status == 'cancelled' %}
+                                            <span class="badge bg-danger">Cancelada</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ appointment.get_status_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ appointment.description|truncatechars:50 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-calendar-times fa-3x mb-3"></i>
+                        <h5>No hay citas registradas</h5>
+                        <p>Este paciente aún no tiene citas programadas</p>
+                        <a href="{% url 'patient_schedule_appointment' patient.id %}" class="btn btn-primary">
+                            <i class="fas fa-calendar-plus"></i> Programar primera cita
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notas -->
+{% if patient.notes %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-sticky-note"></i> Notas Adicionales</h5>
+            </div>
+            <div class="card-body">
+                <p>{{ patient.notes }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

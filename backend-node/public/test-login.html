@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Login - Sistema Ortodoncia</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .response {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .section {
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+        h2 {
+            color: #333;
+            margin-top: 0;
+        }
+        .endpoint {
+            background-color: #f8f9fa;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-family: monospace;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🦷 Sistema Ortodoncia - Test API</h1>
+        <p>Servidor funcionando en:</p>
+        <ul>
+            <li>Local: <span class="endpoint">http://localhost:3001</span></li>
+            <li>Red: <span class="endpoint">http://192.168.1.189:3001</span></li>
+        </ul>
+        <p><strong>Para acceder desde otros dispositivos usa:</strong> <span class="endpoint">http://192.168.1.189:3001</span></p>
+
+        <!-- Health Check -->
+        <div class="section">
+            <h2>1. Health Check</h2>
+            <p>Endpoint: <span class="endpoint">GET /api/health</span></p>
+            <button onclick="testHealth()">Test Health Check</button>
+            <div id="healthResponse" class="response" style="display:none;"></div>
+        </div>
+
+        <!-- Register -->
+        <div class="section">
+            <h2>2. Registro de Usuario</h2>
+            <p>Endpoint: <span class="endpoint">POST /api/auth/register</span></p>
+            
+            <div class="form-group">
+                <label for="regUsername">Username:</label>
+                <input type="text" id="regUsername" value="doctor1">
+            </div>
+            
+            <div class="form-group">
+                <label for="regEmail">Email:</label>
+                <input type="email" id="regEmail" value="doctor1@ortodontia.com">
+            </div>
+            
+            <div class="form-group">
+                <label for="regPassword">Password:</label>
+                <input type="password" id="regPassword" value="password123">
+            </div>
+            
+            <div class="form-group">
+                <label for="regFirstName">First Name:</label>
+                <input type="text" id="regFirstName" value="Dr. Juan">
+            </div>
+            
+            <div class="form-group">
+                <label for="regLastName">Last Name:</label>
+                <input type="text" id="regLastName" value="Pérez">
+            </div>
+            
+            <div class="form-group">
+                <label for="regRole">Role:</label>
+                <select id="regRole">
+                    <option value="patient">Patient</option>
+                    <option value="doctor" selected>Doctor</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+            
+            <button onclick="testRegister()">Registrar Usuario</button>
+            <div id="registerResponse" class="response" style="display:none;"></div>
+        </div>
+
+        <!-- Login -->
+        <div class="section">
+            <h2>3. Login de Usuario</h2>
+            <p>Endpoint: <span class="endpoint">POST /api/auth/login</span></p>
+            
+            <div class="form-group">
+                <label for="loginUsername">Username/Email:</label>
+                <input type="text" id="loginUsername" value="doctor1">
+            </div>
+            
+            <div class="form-group">
+                <label for="loginPassword">Password:</label>
+                <input type="password" id="loginPassword" value="password123">
+            </div>
+            
+            <button onclick="testLogin()">Iniciar Sesión</button>
+            <div id="loginResponse" class="response" style="display:none;"></div>
+        </div>
+
+        <!-- Me -->
+        <div class="section">
+            <h2>4. Información del Usuario Actual</h2>
+            <p>Endpoint: <span class="endpoint">GET /api/auth/me</span></p>
+            <p><small>Requiere token de autenticación obtenido del login</small></p>
+            
+            <div class="form-group">
+                <label for="authToken">Token:</label>
+                <input type="text" id="authToken" placeholder="Copia el token del login aquí">
+            </div>
+            
+            <button onclick="testMe()">Obtener Mi Info</button>
+            <div id="meResponse" class="response" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://192.168.1.189:3001';
+        let currentToken = '';
+
+        async function makeRequest(url, options = {}) {
+            try {
+                const response = await fetch(url, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+                
+                const data = await response.json();
+                return { status: response.status, data };
+            } catch (error) {
+                return { status: 'ERROR', data: { error: error.message } };
+            }
+        }
+
+        function showResponse(elementId, status, data) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = `response ${status < 400 ? 'success' : 'error'}`;
+            element.textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function testHealth() {
+            const result = await makeRequest(`${API_BASE}/api/health`);
+            showResponse('healthResponse', result.status, result.data);
+        }
+
+        async function testRegister() {
+            const userData = {
+                username: document.getElementById('regUsername').value,
+                email: document.getElementById('regEmail').value,
+                password: document.getElementById('regPassword').value,
+                firstName: document.getElementById('regFirstName').value,
+                lastName: document.getElementById('regLastName').value,
+                role: document.getElementById('regRole').value
+            };
+
+            const result = await makeRequest(`${API_BASE}/api/auth/register`, {
+                method: 'POST',
+                body: JSON.stringify(userData)
+            });
+
+            showResponse('registerResponse', result.status, result.data);
+            
+            // Si el registro fue exitoso, guardar el token
+            if (result.data.token) {
+                currentToken = result.data.token;
+                document.getElementById('authToken').value = currentToken;
+            }
+        }
+
+        async function testLogin() {
+            const loginData = {
+                username: document.getElementById('loginUsername').value,
+                password: document.getElementById('loginPassword').value
+            };
+
+            const result = await makeRequest(`${API_BASE}/api/auth/login`, {
+                method: 'POST',
+                body: JSON.stringify(loginData)
+            });
+
+            showResponse('loginResponse', result.status, result.data);
+            
+            // Si el login fue exitoso, guardar el token
+            if (result.data.token) {
+                currentToken = result.data.token;
+                document.getElementById('authToken').value = currentToken;
+            }
+        }
+
+        async function testMe() {
+            const token = document.getElementById('authToken').value || currentToken;
+            
+            if (!token) {
+                showResponse('meResponse', 400, { error: 'Token requerido' });
+                return;
+            }
+
+            const result = await makeRequest(`${API_BASE}/api/auth/me`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            showResponse('meResponse', result.status, result.data);
+        }
+
+        // Auto-test health check al cargar la página
+        window.onload = function() {
+            testHealth();
+        };
+    </script>
+</body>
+</html>

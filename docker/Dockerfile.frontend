@@ -1,0 +1,23 @@
+# Dockerfile para Frontend React
+FROM node:18-alpine
+
+# Variables de entorno
+ENV NODE_ENV development
+
+# Crear directorio de trabajo
+WORKDIR /app
+
+# Copiar package.json y package-lock.json
+COPY package*.json ./
+
+# Instalar dependencias
+RUN npm ci --only=production
+
+# Copiar código de la aplicación
+COPY . .
+
+# Exponer puerto
+EXPOSE 3000
+
+# Comando por defecto
+CMD ["npm", "start"]

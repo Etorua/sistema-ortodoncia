@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  # Base de datos PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: ortodoncia-postgres
+    environment:
+      POSTGRES_DB: sistema_ortodoncia
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - ortodoncia-network
+
+  # API Backend
+  api:
+    build: .
+    container_name: ortodoncia-api
+    environment:
+      NODE_ENV: production
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: sistema_ortodoncia
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      JWT_SECRET: mi-clave-super-secreta-para-produccion
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+    volumes:
+      - ./uploads:/app/uploads
+    networks:
+      - ortodoncia-network
+    restart: unless-stopped
+
+  # Adminer para gestión de BD (opcional)
+  adminer:
+    image: adminer
+    container_name: ortodoncia-adminer
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+    networks:
+      - ortodoncia-network
+
+volumes:
+  postgres_data:
+
+networks:
+  ortodoncia-network:
+    driver: bridge

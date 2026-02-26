@@ -1,0 +1,234 @@
+{% extends 'erp/executive_dashboard.html' %}
+{% load static %}
+
+{% block title %}Dashboard de Reportes BI - DENTAL ERP{% endblock %}
+
+{% block main_content %}
+<!-- Header -->
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3">
+    <h1 class="h2"><i class="fas fa-chart-bar text-success"></i> Dashboard de Reportes y BI</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-download"></i> Exportar
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-sync-alt"></i> Generar Reporte
+            </button>
+        </div>
+        <span class="badge bg-success fs-6">
+            <i class="fas fa-circle"></i> Business Intelligence
+        </span>
+    </div>
+</div>
+
+<!-- KPIs de Reportes -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Total de Reportes</p>
+                        <h3 class="kpi-value text-primary">{{ total_reports }}</h3>
+                        <span class="kpi-growth text-success">
+                            <i class="fas fa-arrow-up"></i> +5 nuevos
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-primary-gradient">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Reportes Programados</p>
+                        <h3 class="kpi-value text-info">{{ scheduled_reports }}</h3>
+                        <span class="kpi-growth text-info">
+                            <i class="fas fa-clock"></i> Automáticos
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-info-gradient">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Reportes Automatizados</p>
+                        <h3 class="kpi-value text-success">{{ automated_reports }}</h3>
+                        <span class="kpi-growth text-success">
+                            <i class="fas fa-robot"></i> IA/ML
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-success-gradient">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Calidad de Datos</p>
+                        <h3 class="kpi-value text-warning">{{ data_quality_score }}%</h3>
+                        <span class="kpi-growth text-success">
+                            <i class="fas fa-arrow-up"></i> +2.1%
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-warning-gradient">
+                            <i class="fas fa-database"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Categorías de Reportes -->
+<div class="row mb-4">
+    <div class="col-lg-6 mb-3">
+        <div class="table-modern">
+            <div class="table-responsive">
+                <h5 class="mb-3 px-3 pt-3"><i class="fas fa-folder text-primary"></i> Categorías de Reportes</h5>
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Categoría</th>
+                            <th>Cantidad</th>
+                            <th>Uso</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for category in report_categories %}
+                        <tr>
+                            <td><strong>{{ category.name }}</strong></td>
+                            <td>{{ category.count }} reportes</td>
+                            <td>
+                                <div class="progress-modern">
+                                    <div class="progress-bar bg-primary" style="width: {{ category.usage }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ category.usage }}%</small>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-3">
+        <div class="table-modern">
+            <div class="table-responsive">
+                <h5 class="mb-3 px-3 pt-3"><i class="fas fa-star text-warning"></i> Reportes Más Populares</h5>
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Reporte</th>
+                            <th>Vistas</th>
+                            <th>Frecuencia</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in popular_reports %}
+                        <tr>
+                            <td><strong>{{ report.name }}</strong></td>
+                            <td>{{ report.views }}</td>
+                            <td>
+                                {% if report.frequency == 'Diario' %}
+                                    <span class="badge bg-success">{{ report.frequency }}</span>
+                                {% elif report.frequency == 'Semanal' %}
+                                    <span class="badge bg-primary">{{ report.frequency }}</span>
+                                {% else %}
+                                    <span class="badge bg-info">{{ report.frequency }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Acciones Rápidas -->
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <div class="card border-primary h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-plus-circle text-primary fa-2x mb-3"></i>
+                <h5 class="text-primary">Crear Reporte</h5>
+                <p class="text-muted">Generar nuevo reporte personalizado</p>
+                <button class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus"></i> Nuevo Reporte
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card border-success h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-calendar-plus text-success fa-2x mb-3"></i>
+                <h5 class="text-success">Programar Reporte</h5>
+                <p class="text-muted">Automatizar generación de reportes</p>
+                <button class="btn btn-success btn-sm">
+                    <i class="fas fa-clock"></i> Programar
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card border-warning h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line text-warning fa-2x mb-3"></i>
+                <h5 class="text-warning">Análisis Predictivo</h5>
+                <p class="text-muted">Machine Learning y proyecciones</p>
+                <button class="btn btn-warning btn-sm">
+                    <i class="fas fa-brain"></i> Analizar
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card border-info h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-download text-info fa-2x mb-3"></i>
+                <h5 class="text-info">Exportar Datos</h5>
+                <p class="text-muted">Descargar reportes en múltiples formatos</p>
+                <button class="btn btn-info btn-sm">
+                    <i class="fas fa-file-export"></i> Exportar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

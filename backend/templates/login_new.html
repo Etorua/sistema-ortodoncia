@@ -1,0 +1,286 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Iniciar Sesión - MDA Ortodoncia{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    .login-container {
+        display: flex;
+        min-height: 100vh;
+        position: relative;
+    }
+
+    /* Panel izquierdo - Branding */
+    .brand-panel {
+        flex: 1;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 60px 40px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .brand-panel::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+        opacity: 0.3;
+    }
+
+    .logo-container {
+        text-align: center;
+        z-index: 2;
+        position: relative;
+    }
+
+    .logo-svg {
+        width: 150px;
+        height: 150px;
+        margin-bottom: 30px;
+        filter: drop-shadow(0 10px 25px rgba(0,0,0,0.2));
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .brand-title {
+        color: white;
+        font-size: 2.8rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+        text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        letter-spacing: -1px;
+    }
+
+    .brand-subtitle {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 1.2rem;
+        font-weight: 300;
+        line-height: 1.6;
+        max-width: 350px;
+        text-align: center;
+    }
+
+    /* Panel derecho - Formulario */
+    .form-panel {
+        flex: 1;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 60px 40px;
+        box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+    }
+
+    .login-form-container {
+        width: 100%;
+        max-width: 400px;
+    }
+
+    .form-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .form-title {
+        font-size: 2.2rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 8px;
+    }
+
+    .form-subtitle {
+        color: #718096;
+        font-size: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 500;
+        color: #2d3748;
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 16px 20px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: #f8fafc;
+        box-sizing: border-box;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .btn-login {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+    }
+
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-login:active {
+        transform: translateY(0);
+    }
+
+    .form-footer {
+        text-align: center;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .form-link {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+
+    .form-link:hover {
+        text-decoration: underline;
+    }
+
+    .alert {
+        margin-bottom: 25px;
+        padding: 15px 20px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+    }
+
+    .alert-danger {
+        background: #fed7d7;
+        color: #c53030;
+        border: 1px solid #feb2b2;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .login-container {
+            flex-direction: column;
+        }
+        
+        .brand-panel {
+            min-height: 40vh;
+            padding: 40px 20px;
+        }
+        
+        .brand-title {
+            font-size: 2.2rem;
+        }
+        
+        .logo-svg {
+            width: 100px;
+            height: 100px;
+        }
+        
+        .form-panel {
+            padding: 40px 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <!-- Panel izquierdo - Branding -->
+    <div class="brand-panel">
+        <div class="logo-container">
+            <!-- Logo personalizado SVG -->
+            <img src="{% static 'images/logo-mda.svg' %}" alt="MDA Ortodoncia" class="logo-svg">
+            <h1 class="brand-title">MDA Ortodoncia</h1>
+            <p class="brand-subtitle">
+                Sistema integral de gestión para clínicas dentales especializadas en ortodoncia
+            </p>
+        </div>
+    </div>
+
+    <!-- Panel derecho - Formulario -->
+    <div class="form-panel">
+        <div class="login-form-container">
+            <div class="form-header">
+                <h2 class="form-title">Bienvenido</h2>
+                <p class="form-subtitle">Ingresa tus credenciales para acceder al sistema</p>
+            </div>
+
+            {% if form.errors %}
+                <div class="alert alert-danger">
+                    <strong>Error:</strong> Por favor verifica tus credenciales e intenta nuevamente.
+                </div>
+            {% endif %}
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="email" class="form-label">
+                        Correo Electrónico
+                    </label>
+                    <input type="email" name="email" id="email" class="form-control" 
+                           placeholder="tu-email@ejemplo.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">
+                        Contraseña
+                    </label>
+                    <input type="password" name="password" id="password" class="form-control" 
+                           placeholder="Tu contraseña" required>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    Iniciar Sesión
+                </button>
+            </form>
+
+            <div class="form-footer">
+                <a href="#" class="form-link">¿Olvidaste tu contraseña?</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

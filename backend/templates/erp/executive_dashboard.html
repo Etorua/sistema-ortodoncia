@@ -1,0 +1,732 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DENTAL ERP - Dashboard Ejecutivo{% endblock %}</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #2c5aa0;
+            --secondary-color: #f8f9fa;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+        }
+        
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, var(--primary-color) 0%, #1e3d72 100%);
+            min-height: 100vh;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 12px 20px;
+            margin: 2px 0;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .kpi-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            border: none;
+            transition: transform 0.2s ease;
+        }
+        
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 25px rgba(0,0,0,0.12);
+        }
+        
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0;
+        }
+        
+        .kpi-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+        
+        .kpi-growth {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .chart-container canvas {
+            max-height: 280px !important;
+            image-rendering: optimizeSpeed;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: optimize-contrast;
+        }
+        
+        /* Optimización para gráficos */
+        .chart-wrapper {
+            height: 300px;
+            max-height: 300px;
+            position: relative;
+        }
+        
+        /* Reducir espaciado entre elementos */
+        .dashboard-section {
+            margin-bottom: 1.5rem !important;
+        }
+        
+        .alert-item {
+            border-left: 4px solid;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        
+        .alert-warning { border-left-color: var(--warning-color); }
+        .alert-info { border-left-color: var(--info-color); }
+        .alert-success { border-left-color: var(--success-color); }
+        
+        .metric-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .bg-primary-gradient { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .bg-success-gradient { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .bg-warning-gradient { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .bg-info-gradient { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        
+        .table-modern {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+        }
+        
+        .table-modern thead {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1e3d72 100%);
+            color: white;
+        }
+        
+        .progress-modern {
+            height: 8px;
+            border-radius: 4px;
+            background-color: #e9ecef;
+        }
+        
+        .progress-modern .progress-bar {
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background: var(--primary-color);">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <img src="{% static 'images/logo-mda.svg' %}"
+                     alt="MDA Ortodoncia Logo"
+                     style="width: 32px; height: 32px; margin-right: 10px;">
+                <span style="font-weight: bold; letter-spacing: 1px;">MDA Ortodoncia</span>
+            </a>
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-circle"></i> {{ user.get_full_name }}
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-user"></i> Perfil</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-cog"></i> Configuración</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <div class="text-center mb-4">
+                        <div class="mb-2" style="background:#2c3e50; border-radius:12px; padding:16px;">
+                            <img src="{% static 'images/logo-mda.svg' %}"
+                                 alt="MDA Logo"
+                                 style="width: 120px; height: 120px; display:block; margin:auto;">
+                        </div>
+                    </div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="{% url 'executive_dashboard' %}">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard Ejecutivo
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'financial_dashboard' %}">
+                                <i class="fas fa-chart-line"></i> Financiero
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'operational_dashboard' %}">
+                                <i class="fas fa-cogs"></i> Operaciones
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'clinical_dashboard' %}">
+                                <i class="fas fa-stethoscope"></i> Clínico
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'patients_list' %}">
+                                <i class="fas fa-users"></i> CRM Pacientes
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'appointments_list' %}">
+                                <i class="fas fa-calendar-alt"></i> Citas
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'medical_records_list' %}">
+                                <i class="fas fa-file-medical"></i> Expedientes
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'dental_chart:list' %}">
+                                <img src="{% static 'images/logo-mda.svg' %}"
+                                     alt="MDA Logo"
+                                     style="width: 38px; height: 38px; margin-right: 10px; vertical-align: middle;"> Odontogramas
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'inventory_dashboard' %}">
+                                <i class="fas fa-boxes"></i> Inventario
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'hr_dashboard' %}">
+                                <i class="fas fa-user-tie"></i> Recursos Humanos
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'reports_dashboard' %}">
+                                <i class="fas fa-chart-bar"></i> Reportes BI
+                            </a>
+                        </li>
+                        <li class="nav-item mt-3">
+                            <a class="nav-link text-danger" href="{% url 'logout' %}">
+                                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                {% block main_content %}
+                <!-- Header -->
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3">
+                    <h1 class="h2"><i class="fas fa-tachometer-alt text-primary"></i> Dashboard Ejecutivo</h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <div class="btn-group me-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary">
+                                <i class="fas fa-download"></i> Exportar
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary">
+                                <i class="fas fa-sync-alt"></i> Actualizar
+                            </button>
+                        </div>
+                        <span class="badge bg-success fs-6">
+                            <i class="fas fa-circle"></i> Sistema Online
+                        </span>
+                    </div>
+                </div>
+
+                <!-- KPIs Principales -->
+                <div class="row mb-4">
+                    <div class="col-xl-3 col-md-6 mb-3">
+                        <div class="card kpi-card h-100">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col">
+                                        <p class="kpi-label">Ingresos Mensuales</p>
+                                        <h3 class="kpi-value text-primary">${{ monthly_revenue|floatformat:0 }}</h3>
+                                        <span class="kpi-growth text-success">
+                                            <i class="fas fa-arrow-up"></i> {{ revenue_growth }}%
+                                        </span>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="metric-icon bg-primary-gradient">
+                                            <i class="fas fa-dollar-sign"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-3">
+                        <div class="card kpi-card h-100">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col">
+                                        <p class="kpi-label">Pacientes Activos</p>
+                                        <h3 class="kpi-value text-success">{{ active_patients }}</h3>
+                                        <span class="kpi-growth text-success">
+                                            <i class="fas fa-arrow-up"></i> +{{ new_patients_month }} nuevos
+                                        </span>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="metric-icon bg-success-gradient">
+                                            <i class="fas fa-users"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-3">
+                        <div class="card kpi-card h-100">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col">
+                                        <p class="kpi-label">Ocupación Agenda</p>
+                                        <h3 class="kpi-value text-warning">{{ utilization_rate }}%</h3>
+                                        <span class="kpi-growth text-success">
+                                            <i class="fas fa-calendar-check"></i> {{ appointments_today }} hoy
+                                        </span>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="metric-icon bg-warning-gradient">
+                                            <i class="fas fa-calendar-alt"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-3">
+                        <div class="card kpi-card h-100">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col">
+                                        <p class="kpi-label">Satisfacción</p>
+                                        <h3 class="kpi-value text-info">{{ patient_satisfaction }}/5</h3>
+                                        <span class="kpi-growth text-success">
+                                            <i class="fas fa-star"></i> {{ treatment_success_rate }}% éxito
+                                        </span>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="metric-icon bg-info-gradient">
+                                            <i class="fas fa-heart"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráficos de Tendencias -->
+                <!-- Gráficos Principales -->
+                <div class="row dashboard-section">
+                    <div class="col-lg-8">
+                        <div class="chart-container chart-wrapper">
+                            <h5 class="mb-3">
+                                <i class="fas fa-chart-line text-primary"></i> Evolución de Ingresos
+                            </h5>
+                            <canvas id="revenueChart" style="max-height: 250px;"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="chart-container">
+                            <h5 class="mb-3">
+                                <i class="fas fa-chart-pie text-success"></i> Tratamientos Populares
+                            </h5>
+                            <canvas id="treatmentsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Próximas Citas y Alertas -->
+                <div class="row dashboard-section">
+                    <div class="col-lg-6">
+                        <div class="table-modern" style="max-height: 350px; overflow-y: auto;">
+                            <div class="table-responsive">
+                                <table class="table table-hover table-sm mb-0">
+                                    <thead class="sticky-top">
+                                        <tr>
+                                            <th colspan="3">
+                                                <i class="fas fa-clock"></i> Próximas Citas - {{ today|date:"d/m/Y" }}
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for appointment in upcoming_appointments %}
+                                        <tr>
+                                            <td style="width: 20%;">
+                                                <strong>{{ appointment.start_time|time:"H:i" }}</strong>
+                                            </td>
+                                            <td style="width: 60%;">
+                                                {{ appointment.patient.full_name }}
+                                                <br>
+                                                <small class="text-muted">{{ appointment.appointment_type.name }}</small>
+                                            </td>
+                                            <td style="width: 20%;">
+                                                <span class="badge bg-primary">{{ appointment.get_status_display }}</span>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted">
+                                                No hay citas programadas
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="chart-container">
+                            <h5 class="mb-3">
+                                <i class="fas fa-bell text-warning"></i> Alertas del Sistema
+                            </h5>
+                            {% for alert in system_alerts %}
+                            <div class="alert alert-{{ alert.type }} alert-item mb-2">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-grow-1">
+                                        <strong>{{ alert.title }}</strong>
+                                        <br>
+                                        <small>{{ alert.message }}</small>
+                                    </div>
+                                    <span class="badge bg-{{ alert.type }}">{{ alert.priority|upper }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Métricas Detalladas -->
+                <div class="row dashboard-section">
+                    <div class="col-lg-4">
+                        <div class="chart-container" style="padding: 15px;">
+                            <h6 class="text-primary mb-2">
+                                <i class="fas fa-money-bill-wave"></i> Métricas Financieras
+                            </h6>
+                            <div class="mb-2">
+                                <div class="d-flex justify-content-between small">
+                                    <span>Tasa de Cobranza</span>
+                                    <strong>{{ collection_rate }}%</strong>
+                                </div>
+                                <div class="progress-modern" style="height: 6px;">
+                                    <div class="progress-bar bg-success" style="width: {{ collection_rate }}%"></div>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <div class="d-flex justify-content-between small">
+                                    <span>Tiempo Promedio de Pago</span>
+                                    <strong>{{ average_payment_time }} días</strong>
+                                </div>
+                            </div>
+                            <div class="mb-0">
+                                <div class="d-flex justify-content-between small">
+                                    <span>Facturas Pendientes</span>
+                                    <strong class="text-warning">{{ outstanding_invoices }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="chart-container" style="padding: 15px;">
+                            <h6 class="text-success mb-2">
+                                <i class="fas fa-stethoscope"></i> Métricas Clínicas
+                            </h6>
+                            <div class="mb-2">
+                                <div class="d-flex justify-content-between small">
+                                    <span>Tasa de Éxito</span>
+                                    <strong>{{ treatment_success_rate }}%</strong>
+                                </div>
+                                <div class="progress-modern" style="height: 6px;">
+                                    <div class="progress-bar bg-success" style="width: {{ treatment_success_rate }}%"></div>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <div class="d-flex justify-content-between small">
+                                    <span>Tiempo Promedio Cita</span>
+                                    <strong>{{ average_treatment_time }} min</strong>
+                                </div>
+                            </div>
+                            <div class="mb-0">
+                                <div class="d-flex justify-content-between small">
+                                    <span>Tratamientos Completados</span>
+                                    <strong class="text-success">{{ treatments_completed }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="chart-container" style="padding: 15px;">
+                            <h6 class="text-info mb-2">
+                                <i class="fas fa-boxes"></i> Métricas de Inventario
+                            </h6>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <span>Rotación de Inventario</span>
+                                    <strong>{{ inventory_turnover }}x</strong>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <span>Items con Stock Bajo</span>
+                                    <strong class="text-warning">{{ low_stock_items }}</strong>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <span>Incidentes Stock-Out</span>
+                                    <strong class="text-danger">{{ stock_out_incidents }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endblock main_content %}
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Charts with Lazy Loading -->
+    <script>
+        // Optimización de carga
+        document.addEventListener('DOMContentLoaded', function() {
+            // Inicializar gráficos con delay para mejorar rendimiento
+            setTimeout(initializeCharts, 100);
+        });
+
+        function initializeCharts() {
+            // Gráfico de Ingresos (Optimizado)
+            const revenueCtx = document.getElementById('revenueChart');
+            if (revenueCtx) {
+                new Chart(revenueCtx.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+                        datasets: [{
+                            label: 'Ingresos ($)',
+                            data: {{ revenue_trend|safe }},
+                            borderColor: '#2c5aa0',
+                            backgroundColor: 'rgba(44, 90, 160, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.3,
+                            pointRadius: 3,
+                            pointHoverRadius: 5,
+                            pointBackgroundColor: '#2c5aa0',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        aspectRatio: 2.8,
+                        animation: {
+                            duration: 600,
+                            easing: 'easeInOutQuart'
+                        },
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0,0,0,0.8)',
+                                titleColor: '#fff',
+                                bodyColor: '#fff',
+                                borderColor: '#2c5aa0',
+                                borderWidth: 1,
+                                cornerRadius: 6,
+                                displayColors: false,
+                                callbacks: {
+                                    title: function(context) {
+                                        return 'Mes: ' + context[0].label;
+                                    },
+                                    label: function(context) {
+                                        return 'Ingresos: $' + context.parsed.y.toLocaleString();
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    maxTicksLimit: 12,
+                                    font: {
+                                        size: 11
+                                    }
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0,0,0,0.1)',
+                                    lineWidth: 1
+                                },
+                                ticks: {
+                                    maxTicksLimit: 5,
+                                    font: {
+                                        size: 11
+                                    },
+                                    callback: function(value) {
+                                        return '$' + value.toLocaleString();
+                                    }
+                                }
+                            }
+                        },
+                        elements: {
+                            line: {
+                                capBezierPoints: false
+                            }
+                        }
+                    }
+                });
+            }
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        borderColor: '#2c5aa0',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            maxTicksLimit: 12
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0,0,0,0.1)'
+                        },
+                        ticks: {
+                            maxTicksLimit: 6,
+                            callback: function(value) {
+                                return '$' + value.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Gráfico de Tratamientos
+        const treatmentsCtx = document.getElementById('treatmentsChart').getContext('2d');
+        new Chart(treatmentsCtx, {
+            type: 'doughnut',
+            data: {
+                labels: [
+                    {% for treatment in top_treatments %}
+                    '{{ treatment.name }}'{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                ],
+                datasets: [{
+                    data: [
+                        {% for treatment in top_treatments %}
+                        {{ treatment.revenue }}{% if not forloop.last %},{% endif %}
+                        {% endfor %}
+                    ],
+                    backgroundColor: [
+                        '#2c5aa0',
+                        '#28a745',
+                        '#ffc107',
+                        '#17a2b8',
+                        '#dc3545'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

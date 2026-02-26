@@ -1,0 +1,266 @@
+{% extends 'erp/executive_dashboard.html' %}
+{% load static %}
+
+{% block title %}Programar Cita - DENTAL ERP{% endblock %}
+
+{% block main_content %}
+<!-- Header -->
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3">
+    <h1 class="h2"><i class="fas fa-calendar-plus text-success"></i> Programar Cita para {{ patient.first_name }} {{ patient.last_name }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'patient_detail' patient.id %}" class="btn btn-sm btn-outline-info me-2">
+            <i class="fas fa-user"></i> Ver Perfil
+        </a>
+        <a href="{% url 'patients_list' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Volver a Lista
+        </a>
+    </div>
+</div>
+
+<!-- Información del Paciente -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h5 class="mb-1"><i class="fas fa-user-circle text-primary"></i> {{ patient.first_name }} {{ patient.last_name }}</h5>
+                        <p class="mb-1"><strong>Email:</strong> {{ patient.email }}</p>
+                        <p class="mb-0"><strong>Teléfono:</strong> {{ patient.phone|default:"No especificado" }}</p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <span class="badge bg-{{ patient.is_active|yesno:'success,danger' }} fs-6">
+                            {{ patient.is_active|yesno:"Activo,Inactivo" }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Formulario de Cita -->
+<div class="row">
+    <div class="col-12">
+        <form method="POST" class="needs-validation" novalidate>
+            {% csrf_token %}
+            
+            <!-- Información de la Cita -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-calendar-alt"></i> Información de la Cita</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="appointment_date" class="form-label">Fecha de la Cita *</label>
+                            <input type="date" class="form-control" id="appointment_date" name="appointment_date" required>
+                            <div class="invalid-feedback">
+                                Por favor seleccione una fecha para la cita.
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="appointment_time" class="form-label">Hora de la Cita *</label>
+                            <input type="time" class="form-control" id="appointment_time" name="appointment_time" required>
+                            <div class="invalid-feedback">
+                                Por favor seleccione una hora para la cita.
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="duration" class="form-label">Duración (minutos)</label>
+                            <select class="form-select" id="duration" name="duration">
+                                <option value="30">30 minutos</option>
+                                <option value="45">45 minutos</option>
+                                <option value="60" selected>1 hora</option>
+                                <option value="90">1 hora 30 minutos</option>
+                                <option value="120">2 horas</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="doctor" class="form-label">Doctor/Dentista *</label>
+                            <select class="form-select" id="doctor" name="doctor" required>
+                                <option value="">Seleccionar doctor...</option>
+                                <option value="Dr. María García">Dr. María García - Ortodoncista</option>
+                                <option value="Dr. Juan Pérez">Dr. Juan Pérez - Cirujano Oral</option>
+                                <option value="Dra. Ana López">Dra. Ana López - Periodoncista</option>
+                                <option value="Dr. Carlos Ruiz">Dr. Carlos Ruiz - Endodoncista</option>
+                                <option value="Dra. Elena Torres">Dra. Elena Torres - Odontología General</option>
+                            </select>
+                            <div class="invalid-feedback">
+                                Por favor seleccione un doctor.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detalles del Tratamiento -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-tooth"></i> Detalles del Tratamiento</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="treatment_type" class="form-label">Tipo de Tratamiento *</label>
+                            <select class="form-select" id="treatment_type" name="treatment_type" required>
+                                <option value="">Seleccionar tratamiento...</option>
+                                <option value="consulta_general">Consulta General</option>
+                                <option value="limpieza">Limpieza Dental</option>
+                                <option value="empaste">Empaste/Restauración</option>
+                                <option value="endodoncia">Endodoncia</option>
+                                <option value="extraccion">Extracción</option>
+                                <option value="ortodoncia">Ortodoncia</option>
+                                <option value="blanqueamiento">Blanqueamiento</option>
+                                <option value="protesis">Prótesis</option>
+                                <option value="cirugia">Cirugía Oral</option>
+                                <option value="revision">Revisión/Control</option>
+                            </select>
+                            <div class="invalid-feedback">
+                                Por favor seleccione el tipo de tratamiento.
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="urgency" class="form-label">Urgencia</label>
+                            <select class="form-select" id="urgency" name="urgency">
+                                <option value="baja">Baja</option>
+                                <option value="media" selected>Media</option>
+                                <option value="alta">Alta</option>
+                                <option value="urgente">Urgente</option>
+                            </select>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label for="treatment_notes" class="form-label">Notas del Tratamiento</label>
+                            <textarea class="form-control" id="treatment_notes" name="treatment_notes" rows="3" 
+                                      placeholder="Detalles específicos del tratamiento, síntomas, observaciones..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información Adicional -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Información Adicional</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="reminder_method" class="form-label">Método de Recordatorio</label>
+                            <select class="form-select" id="reminder_method" name="reminder_method">
+                                <option value="email">Email</option>
+                                <option value="sms">SMS</option>
+                                <option value="phone">Llamada Telefónica</option>
+                                <option value="none">Sin Recordatorio</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="estimated_cost" class="form-label">Costo Estimado ($)</label>
+                            <input type="number" class="form-control" id="estimated_cost" name="estimated_cost" 
+                                   step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label for="special_instructions" class="form-label">Instrucciones Especiales</label>
+                            <textarea class="form-control" id="special_instructions" name="special_instructions" rows="2" 
+                                      placeholder="Instrucciones previas a la cita, preparación especial, etc."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estado de la Cita -->
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-check-circle"></i> Estado de la Cita</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="status" class="form-label">Estado</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="programada" selected>Programada</option>
+                                <option value="confirmada">Confirmada</option>
+                                <option value="en_espera">En Lista de Espera</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check form-switch mt-4">
+                                <input class="form-check-input" type="checkbox" role="switch" id="send_confirmation" 
+                                       name="send_confirmation" checked>
+                                <label class="form-check-label" for="send_confirmation">
+                                    Enviar confirmación al paciente
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-12 text-center">
+                            <button type="submit" class="btn btn-success btn-lg me-3">
+                                <i class="fas fa-calendar-plus"></i> Programar Cita
+                            </button>
+                            <a href="{% url 'patient_detail' patient.id %}" class="btn btn-info btn-lg me-3">
+                                <i class="fas fa-user"></i> Ver Paciente
+                            </a>
+                            <a href="{% url 'patients_list' %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times"></i> Cancelar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Validación de formularios Bootstrap
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+
+// Configurar fecha mínima (hoy)
+document.addEventListener('DOMContentLoaded', function() {
+    var today = new Date().toISOString().split('T')[0];
+    document.getElementById('appointment_date').setAttribute('min', today);
+    
+    // Actualizar costo estimado basado en el tipo de tratamiento
+    document.getElementById('treatment_type').addEventListener('change', function() {
+        var costs = {
+            'consulta_general': 50.00,
+            'limpieza': 80.00,
+            'empaste': 150.00,
+            'endodoncia': 400.00,
+            'extraccion': 120.00,
+            'ortodoncia': 200.00,
+            'blanqueamiento': 300.00,
+            'protesis': 800.00,
+            'cirugia': 600.00,
+            'revision': 30.00
+        };
+        
+        var selectedTreatment = this.value;
+        if (costs[selectedTreatment]) {
+            document.getElementById('estimated_cost').value = costs[selectedTreatment].toFixed(2);
+        }
+    });
+});
+</script>
+{% endblock %}

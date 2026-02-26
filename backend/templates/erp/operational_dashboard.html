@@ -1,0 +1,213 @@
+{% extends 'erp/executive_dashboard.html' %}
+{% load static %}
+
+{% block title %}Dashboard Operacional - DENTAL ERP{% endblock %}
+
+{% block main_content %}
+<!-- Header -->
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3">
+    <h1 class="h2"><i class="fas fa-cogs text-primary"></i> Dashboard Operacional</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-download"></i> Exportar
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-sync-alt"></i> Actualizar
+            </button>
+        </div>
+        <span class="badge bg-primary fs-6">
+            <i class="fas fa-circle"></i> En Tiempo Real
+        </span>
+    </div>
+</div>
+
+<!-- KPIs Operacionales -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Citas Hoy</p>
+                        <h3 class="kpi-value text-primary">{{ appointments_today }}</h3>
+                        <span class="kpi-growth text-success">
+                            <i class="fas fa-arrow-up"></i> +15%
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-primary-gradient">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Pacientes Activos</p>
+                        <h3 class="kpi-value text-success">{{ total_patients }}</h3>
+                        <span class="kpi-growth text-success">
+                            <i class="fas fa-arrow-up"></i> +8.2%
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-success-gradient">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Utilización</p>
+                        <h3 class="kpi-value text-warning">{{ utilization_rate }}%</h3>
+                        <span class="kpi-growth text-success">
+                            <i class="fas fa-arrow-up"></i> +5.1%
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-warning-gradient">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <p class="kpi-label">Tiempo Espera Promedio</p>
+                        <h3 class="kpi-value text-info">{{ average_wait_time }} min</h3>
+                        <span class="kpi-growth text-success">
+                            <i class="fas fa-arrow-down"></i> -12%
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <div class="metric-icon bg-info-gradient">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Productividad del Personal -->
+<div class="row mb-4">
+    <div class="col-lg-8 mb-3">
+        <div class="table-modern">
+            <div class="table-responsive">
+                <h5 class="mb-3 px-3 pt-3"><i class="fas fa-user-md text-primary"></i> Productividad del Personal</h5>
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Citas Hoy</th>
+                            <th>Eficiencia</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for staff in staff_productivity %}
+                        <tr>
+                            <td><strong>{{ staff.name }}</strong></td>
+                            <td>{{ staff.appointments }}</td>
+                            <td>
+                                <div class="progress-modern">
+                                    <div class="progress-bar bg-success" style="width: {{ staff.efficiency }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ staff.efficiency }}%</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-success">Activo</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-3">
+        <div class="chart-container">
+            <h5 class="mb-3"><i class="fas fa-chart-doughnut text-success"></i> Estado de Salas</h5>
+            <div class="row text-center">
+                <div class="col-6">
+                    <div class="metric-circle bg-success text-white">
+                        <i class="fas fa-door-open"></i>
+                        <div class="mt-2">
+                            <h4>{{ rooms_available }}</h4>
+                            <small>Disponibles</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="metric-circle bg-warning text-white">
+                        <i class="fas fa-door-closed"></i>
+                        <div class="mt-2">
+                            <h4>2</h4>
+                            <small>Ocupadas</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Métricas Adicionales -->
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <h6 class="card-title"><i class="fas fa-check-circle text-success"></i> Tasa de Finalización de Citas</h6>
+                <h3 class="text-success">{{ appointment_completion_rate }}%</h3>
+                <div class="progress-modern mt-2">
+                    <div class="progress-bar bg-success" style="width: {{ appointment_completion_rate }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-3">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <h6 class="card-title"><i class="fas fa-exclamation-triangle text-warning"></i> Cancelaciones del Día</h6>
+                <h3 class="text-warning">3</h3>
+                <small class="text-muted">De {{ appointments_today }} citas programadas</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.metric-circle {
+    border-radius: 50%;
+    width: 100px;
+    height: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+</style>
+{% endblock %}
